@@ -1,0 +1,33 @@
+Program      -> Stmt* EOF
+Stmt         -> Select ';' | Insert ';' | Update ';' | Delete ';'
+              | CreateTable ';' | DropTable ';' | CreateIndex ';' | DropIndex ';'
+
+Select       -> SELECT SelectList FROM Table (WHERE Bool)? (ORDER BY OrderList)? (LIMIT INTLIT)?
+SelectList   -> STAR | Expr (',' Expr)*
+OrderList    -> OrderItem (',' OrderItem)*
+OrderItem    -> ID (ASC | DESC)?
+
+Insert       -> INSERT INTO Table '(' Cols ')' VALUES '(' Literals ')'
+Cols         -> ID (',' ID)*
+Literals     -> Literal (',' Literal)*
+
+Update       -> UPDATE Table SET Assigns (WHERE Bool)?
+Assigns      -> Assign (',' Assign)*
+Assign       -> ID '=' Expr
+
+Delete       -> DELETE FROM Table (WHERE Bool)?
+
+CreateTable  -> CREATE TABLE Table '(' ColumnDef (',' ColumnDef)* ')'
+ColumnDef    -> ID Type (NOT NULL)? (PRIMARY KEY)?
+Type         -> INT | TEXT
+DropTable    -> DROP TABLE Table
+
+CreateIndex  -> CREATE INDEX ID ON Table '(' ID ')'
+DropIndex    -> DROP INDEX ID
+
+Bool         -> Bool OR Bool | Bool AND Bool | NOT Bool | '(' Bool ')' | Expr Cmp Expr
+Cmp          -> '=' | '<>' | '<' | '>' | '<=' | '>='
+
+Expr         -> Literal | ID | '(' Expr ')' | Expr '+' Expr | Expr '-' Expr | Expr '*' Expr | Expr '/' Expr
+
+Table        -> ID
